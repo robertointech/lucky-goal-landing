@@ -1033,14 +1033,10 @@
     // =====================================================
 
     const SUPABASE_URL = 'https://zkdcjjplenwjebrxtecy.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_cP72k3-vvsRqJvpoYAuCSg_VtY-d22h';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InprZGNqanBsZW53amVicnh0ZWN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2OTE0MzksImV4cCI6MjA4NzI2NzQzOX0.Ry-cKDyDBO10ilkRduZoQHhvaMJWplavYWN0UVix35k';
 
     // Initialize Supabase client
-    let supabase = null;
-    
-    if (SUPABASE_URL !== 'YOUR_SUPABASE_URL' && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
-      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    }
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // =====================================================
     // WAITLIST FUNCTIONS
@@ -1049,14 +1045,9 @@
     // Get waitlist count
     async function getWaitlistCount() {
       const countEl = document.getElementById('waitlistCount');
-      
-      if (!supabase) {
-        countEl.textContent = '127'; // Demo number
-        return;
-      }
 
       try {
-        const { count, error } = await supabase
+        const { count, error } = await supabaseClient
           .from('waitlist')
           .select('*', { count: 'exact', head: true });
 
@@ -1064,26 +1055,19 @@
         countEl.textContent = count || 0;
       } catch (err) {
         console.error('Error fetching count:', err);
-        countEl.textContent = '--';
+        countEl.textContent = '0';
       }
     }
 
     // Submit email to waitlist
     async function submitToWaitlist(email) {
-      if (!supabase) {
-        // Demo mode - simulate success
-        console.log('Demo mode - Email would be saved:', email);
-        return { success: true };
-      }
-
       try {
-        const { data, error } = await supabase
+        const { data, error } = await supabaseClient
           .from('waitlist')
           .insert([{ email, source: 'landing' }]);
 
         if (error) {
           if (error.code === '23505') {
-            // Duplicate email
             return { success: false, error: 'This email is already on the waitlist!' };
           }
           throw error;
